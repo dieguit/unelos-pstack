@@ -1,0 +1,8 @@
+description: "Run the project's checks and report results verbatim."
+outcomes: [pass, fail]
+instructions: |
+  Run the build, lint, typecheck and test commands listed in brief.md's project facts, scoped to the change when the project supports it. Do not fix anything and do not retry a failure to make it pass.
+
+  Write checks.md: each command, its exit status, and the relevant output. A check you could not run is a failure with the reason. Choose `pass` only when every check passed, else `fail`.
+
+  On re-entry, update your outputs in place using the feedback you received.
