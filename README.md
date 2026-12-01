@@ -15,7 +15,7 @@ A set of Unelos workflows based on [Pstack](https://github.com/cursor/plugins/tr
 
 I liked Pstack's approach a lot: write less code, prove what you ship, have someone who didn't write the change check it, and give every loop a clear exit. The problem is that all of that lives in markdown playbooks, and the agent has to remember to follow them. In long sessions it doesn't always do it.
 
-Pstack's playbooks are already workflows, they're just written as prose. So I ported them to Unelos: each playbook is a workflow, the parts that repeat across playbooks are sub-workflows, and the skills and principles are attached to the agents and tasks that use them. Unelos follows the routes, so the agent doesn't have to remember what comes next.
+Pstack's playbooks are already workflows, they're just written as prose. So I ported them to Unelos: each playbook is a workflow, the parts that repeat across playbooks are sub-workflows or shared tasks, and the skills and principles are attached to the agents and tasks that use them. Unelos follows the routes, so the agent doesn't have to remember what comes next.
 
 This is not a 1:1 port. Some playbooks need things Unelos doesn't have yet (schedulers, triggers), and some I adapted to how Unelos works. See [What's missing](#whats-missing).
 
@@ -105,12 +105,18 @@ These need extra tools:
 | `ps-visual-parity` | A UI has to look exactly the same after a migration. | Freezes screenshots, migrates one component at a time, and any pixel difference is a failure. | A screenshot diff tool. For web, `@playwright/test` with `toHaveScreenshot()` |
 | `ps-verification-skill` | You want a scripted way to verify the app. | Maps the user journeys, writes a skill for them, runs it exactly as written and asks you to approve it. | A way to drive the app. For web, a browser MCP |
 
-And the two sub-workflows, which the ones above call:
+### How the pieces are reused
 
-- `ps-build-and-prove`: implement, run checks, verify on the real app. Failed checks or verification go back to implement. Used by bug fix, feature and refactor.
+Two workflows exist only to be called by others:
+
+- `ps-build-and-prove`: implement, run checks, verify on the real app. Failed checks or verification go back to implement. Used by bug fix, feature, refactor and encode lesson.
 - `ps-measure-loop`: one attempt, checks, measure, keep it or revert it, repeat. Stops at the target or at the attempt limit, and asks you whether to keep the changes or roll back. Used by perf fix and hillclimb.
 
-About the loops: after three failed rounds the builder stops and asks you instead of trying forever. Measured loops stop after 7 attempts for perf fixes and 10 for hillclimb. These limits are mine, Pstack only says to stop when you hit a dead end.
+Any workflow can also be called as a whole: `ps-triage-report` runs `ps-bug-fix` or `ps-perf-fix` inside itself, and passes them its `triage.md`.
+
+When the shared part is a single step, it's a task instead of a sub-workflow. `ps-orient` and `ps-summarize` are in almost every workflow, `ps-run-checks` in four (including both sub-workflows), and `ps-diagnose`, `ps-rollback` and `ps-judge-candidates` are shared too. Change one of those and every workflow that uses it picks it up.
+
+About the loops: after five failed rounds the builder stops and asks you instead of trying forever. Measured loops stop after 7 attempts for perf fixes and 10 for hillclimb. These limits are mine, Pstack only says to stop when you hit a dead end.
 
 ## Adapting it to your project
 

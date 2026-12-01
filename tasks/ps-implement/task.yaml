@@ -8,6 +8,6 @@ instructions: |
 
   Write change.md: what you changed and why, every file touched (for review and rollback), tests added or changed, and an `Attempts:` line counting implement rounds in this run.
 
-  Choose `done` when the change is in place. Choose `blocked` when you cannot proceed without a human decision, or when this is the third round after failed checks or verification (a prompt-level cap: Unelos does not count visits). Explain the blocker in change.md. Do not commit or push.
+  Choose `done` when the change is in place. Choose `blocked` when you cannot proceed without a human decision, or when this is the fifth round after failed checks or verification (a prompt-level cap: Unelos does not count visits). Explain the blocker in change.md. Do not commit or push.
 
   On re-entry, update your outputs in place using the feedback you received.
