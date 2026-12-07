@@ -91,6 +91,7 @@ These only need a shell, git and your project's own checks:
 | `ps-clean-comments` | There are too many useless comments. | Lists the comments to remove, you approve, it removes them and runs the checks. |
 | `ps-encode-lesson` | Agents keep making the same mistake in this repo. | Finds mistakes that happened at least twice and plans how to make each impossible: architecture first, then types or a lint, then a test, docs last. You approve, then it runs `ps-build-and-prove`, where each new check has to fail on a real past mistake. Covers Pstack's `correct`. |
 | `ps-triage-report` | You have an issue report to sort out. | Paste the report. It classifies it, traces the likely cause and looks for duplicates (with `gh`, if installed). If it's a bug or a perf problem and you approve, it continues with `ps-bug-fix` or `ps-perf-fix`. Pstack's Benny without Slack. Needs a Unelos build with `context` on workflow calls. |
+| `ps-factory` | You have any request (task, bug, feature, epic, a link, or the chat so far) and don't know which workflow fits. | Triages it into a short report, plans which existing workflows to run (first slice only for epics), and waits for your approval. On approval it writes a `handoff.yaml` and Unelos starts that plan as the next run. Needs a Unelos build with run handoffs (`handoff.yaml`, `from`/`context` on start, `on` for inline steps). |
 | `ps-worktree-cleanup` | Worktrees are piling up. | Lists every worktree with size, merge state and uncommitted work. You approve which go, telling it which ones are still in use, then it prunes them. Never deletes uncommitted work you didn't name. |
 
 These need extra tools:
@@ -113,6 +114,8 @@ Two workflows exist only to be called by others:
 - `ps-measure-loop`: one attempt, checks, measure, keep it or revert it, repeat. Stops at the target or at the attempt limit, and asks you whether to keep the changes or roll back. Used by perf fix and hillclimb.
 
 Any workflow can also be called as a whole: `ps-triage-report` runs `ps-bug-fix` or `ps-perf-fix` inside itself, and passes them its `triage.md`.
+
+`ps-bug-fix` and `ps-feature` end at `blocked` when the build can't be proven, so callers and inline chains can stop instead of continuing.
 
 When the shared part is a single step, it's a task instead of a sub-workflow. `ps-orient` and `ps-summarize` are in almost every workflow, `ps-run-checks` in four (including both sub-workflows), and `ps-diagnose`, `ps-rollback` and `ps-judge-candidates` are shared too. Change one of those and every workflow that uses it picks it up.
 
